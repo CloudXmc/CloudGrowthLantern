@@ -1,0 +1,286 @@
+# 加速灯笼内容包 1.2.0；目标 CraftEngine 26.9.2、Minecraft/Folia 1.21.11。
+# 本文件只负责物品、CE 方块、灯光及合成；蓝圈与加速由配套 Java 插件负责。
+# 实现边界：CE 自定义方块复用原版灯笼形状，hangable_block 复现支撑逻辑；
+# 不是原版 LanternBlock 本体，也不是家具；安装必须配套 1.2.0 Java 插件。
+# 不覆盖 minecraft 命名空间资源，不将普通灯笼整体染紫或隐藏。
+
+# 物品注册表；键为命名空间:物品路径，主物品 ID 保持不变。
+items:
+  # 玩家正常获得、放置、合成和掉落的唯一主物品。
+  cloudx:growth_lantern:
+    # 原版物品材质；本包固定 minecraft:lantern。
+    material: minecraft:lantern
+    # 按原版展示上下文选择模型；仅本自定义物品生效。
+    model:
+      # 原版选择器类型；固定 minecraft:select。
+      type: minecraft:select
+      # 选择条件；固定 minecraft:display_context。
+      property: minecraft:display_context
+      # 特定上下文列表；其他上下文走 fallback。
+      cases:
+        # gui 包括背包与快捷栏；fixed 包括普通与发光展示框。
+        - when: [gui, fixed]
+          # 对应二维物品模型。
+          model:
+            # 原生模型类型；固定 minecraft:model。
+            type: minecraft:model
+            # 资源路径，不带 .json；保留紫色原版灯笼图标。
+            path: cloudx:item/growth_lantern_icon
+      # 手持、掉落、头部、陈列架、none 使用已有三维模型。
+      fallback:
+        # 原生模型类型；固定 minecraft:model。
+        type: minecraft:model
+        # 原版地面灯笼轮廓；原有十个 display 上下文保持不变。
+        path: cloudx:item/growth_lantern_ground
+    # CE 物品数据组件。
+    data:
+      # MiniMessage 名称；<!i> 禁用默认斜体，可修改颜色与文字。
+      item_name: '<!i><gradient:#B98AFF:#E2C7FF>加速灯笼</gradient>'
+    # 使用 CE 方块物品放置链路，消耗物品由 CE 处理。
+    behavior:
+      # 已注册的方块物品行为；不得改回 furniture_item。
+      type: block_item
+      # 对应下方 blocks 的方块 ID；固定为主方块。
+      block: cloudx:growth_lantern
+
+  # 地面紫色覆盖模型载体；仅供 entity_renderer 引用，无放置行为或配方。
+  cloudx:growth_lantern_ground_overlay:
+    # 渲染载体材质；固定 minecraft:lantern。
+    material: minecraft:lantern
+    # 专用覆盖模型；微厚挂环用于减少与原版零厚度面的重面闪烁。
+    model: cloudx:block/growth_lantern_ground_overlay
+    # 渲染载体物品数据；正常游戏不会通过配方或掉落取得此载体。
+    data:
+      # MiniMessage 名称；仅用于管理查看，保持与主物品一致。
+      item_name: '<!i><gradient:#B98AFF:#E2C7FF>加速灯笼</gradient>'
+
+  # 吊挂紫色覆盖模型载体；不是第二种可放置灯笼。
+  cloudx:growth_lantern_ceiling_overlay:
+    # 渲染载体材质；固定 minecraft:lantern。
+    material: minecraft:lantern
+    # 专用吊挂覆盖模型；保留原版吊链造型。
+    model: cloudx:block/growth_lantern_ceiling_overlay
+    # 渲染载体物品数据。
+    data:
+      # MiniMessage 名称；不会作为独立掉落物。
+      item_name: '<!i><gradient:#B98AFF:#E2C7FF>加速灯笼</gradient>'
+
+# CE 方块注册表；自定义方块身份、支撑逻辑与覆盖渲染归 CE 管理。
+blocks:
+  # 唯一加速灯笼方块；Java 必须通过 CE 方块 API 识别此 ID。
+  cloudx:growth_lantern:
+    # 方块基础设置；直接使用 26.9.2 注册的设置键，不依赖 default 模板。
+    settings:
+      # 关联主物品；创造模式选取等流程使用此 ID。
+      item: cloudx:growth_lantern
+      # 挖掘硬度；非负数，原版灯笼为 3.5。
+      hardness: 3.5
+      # 爆炸抗性；非负数，原版灯笼为 3.5。
+      resistance: 3.5
+      # 是否允许被放置物品直接替换；布尔值，固定 false。
+      replaceable: false
+      # 活塞反应；CE popped 表示被推动时破坏，沿用灯笼类别。
+      push_reaction: popped
+      # 是否需要正确工具才产生玩家挖掘掉落；原版灯笼需要镐。
+      require_correct_tools: true
+      # 正确工具；# 表示物品标签，包含各种原版镐。
+      correct_tools: ['#minecraft:pickaxes']
+      # 方块标签列表；支持原版镐类挖掘判定。
+      tags: ['minecraft:mineable/pickaxe']
+      # 是否作为红石导体；布尔值，灯笼固定 false。
+      is_redstone_conductor: false
+      # 是否造成实体窒息；布尔值，灯笼固定 false。
+      is_suffocating: false
+      # 是否遮挡邻接方块面；布尔值，镂空灯笼固定 false。
+      can_occlude: false
+      # 是否阻挡视线剔除；布尔值，保持镂空方块语义。
+      is_view_blocking: false
+      # 方块光照等级；整数 0～15，本包使用原版灯笼的 15。
+      luminance: 15
+      # 干燥默认流体；empty 表示无水，湿状态在 variants 覆写。
+      fluid_state: empty
+      # 原版灯笼音效；各键为声音资源 ID。
+      sounds:
+        # 玩家放置声音。
+        place: minecraft:block.lantern.place
+        # 破坏声音；正常方块掉落由 CE/核心负责。
+        break: minecraft:block.lantern.break
+        # 挖掘敲击声音。
+        hit: minecraft:block.lantern.hit
+        # 踩踏声音。
+        step: minecraft:block.lantern.step
+        # 落在方块上时的声音。
+        fall: minecraft:block.lantern.fall
+
+    # 方块行为列表；支撑检测与放置方向由 CE 灯笼行为实现。
+    behaviors:
+      # 注册类型固定 hangable_block；必须存在 hanging 布尔属性。
+      # hanging=false 检查下方中心支撑，true 检查上方中心支撑。
+      # CE 会因 waterlogged 布尔属性自动组合含水行为，勿写 waterlogged_block。
+      - type: hangable_block
+
+    # 单次掉落配置；不使用家具掉落或额外 Java 发物品补丁。
+    loot:
+      # 掉落池列表；仅一个池。
+      pools:
+        # 执行次数；固定 1，避免重复发放。
+        - rolls: 1
+          # 掉落条件；沿用 CE 普通方块的爆炸存活判定。
+          conditions:
+            # 普通破坏与失支撑无需工具条件；玩家工具检查由 CE 方块流程处理。
+            - type: survives_explosion
+          # 掉落条目列表；仅一个主物品。
+          entries:
+            # CE 普通物品掉落条目；不是 furniture_item。
+            - type: item
+              # 固定主物品 ID；默认数量 1，不掉渲染载体或普通灯笼。
+              item: cloudx:growth_lantern
+
+    # 多状态方块定义；两个布尔属性共四种状态，全部显式绑定。
+    states:
+      # 属性表；名称必须符合 hangable_block / CE 自动含水契约。
+      properties:
+        # 是否悬挂；false 为落地、true 为吊挂，由放置行为决定。
+        hanging:
+          # 属性类型；固定 boolean。
+          type: boolean
+          # 默认值；正常放置会检查实际上下支撑。
+          default: false
+        # 是否含水；false 为干燥、true 为源水含水。
+        waterlogged:
+          # 属性类型；固定 boolean，CE 自动注册取水/注水行为。
+          type: boolean
+          # 默认值；水中放置由 CE 自动设为 true。
+          default: false
+
+      # 外观表；state 同时提供真实原版碰撞与选中形状，不使用 barrier。
+      # 不设 transparent 或 model，避免改写普通灯笼的全局方块模型。
+      appearances:
+        # 地面干燥款。
+        ground_dry:
+          # 对应原版灯笼状态；完整声明地面及无水属性。
+          state: minecraft:lantern[hanging=false,waterlogged=false]
+          # 方块附着渲染元素；不是家具或交互碰撞实体。
+          entity_renderer:
+            # CE 方块物品展示元素类型。
+            type: item_display
+            # 专用紫色地面覆盖物品。
+            item: cloudx:growth_lantern_ground_overlay
+            # 显示上下文固定 none，避免套用掉落物缩放。
+            display_transform: none
+            # 相对方块左下角的位置，单位格；中心固定为 0.5,0.5,0.5。
+            position: 0.5,0.5,0.5
+            # 渲染比例；1.01 微扩覆盖原版外壳，不改变方块碰撞箱。
+            scale: 1.01
+        # 地面含水款；载体含水属性与服务端 fluid_state 一致。
+        ground_wet:
+          # 原版地面含水灯笼。
+          state: minecraft:lantern[hanging=false,waterlogged=true]
+          # 同一地面紫色覆盖模型。
+          entity_renderer:
+            # CE 方块物品展示元素类型。
+            type: item_display
+            # 不引用可放置主物品，避免上下文模型歧义。
+            item: cloudx:growth_lantern_ground_overlay
+            # 固定 none，使用原模型坐标。
+            display_transform: none
+            # 固定方块中心，单位格。
+            position: 0.5,0.5,0.5
+            # 固定覆盖比例；不改物理碰撞。
+            scale: 1.01
+        # 吊挂干燥款。
+        ceiling_dry:
+          # 原版悬挂无水灯笼，碰撞和选中形状随 hanging=true 改变。
+          state: minecraft:lantern[hanging=true,waterlogged=false]
+          # 紫色吊挂覆盖模型。
+          entity_renderer:
+            # CE 方块物品展示元素类型。
+            type: item_display
+            # 吊挂载体，保留原版挂链。
+            item: cloudx:growth_lantern_ceiling_overlay
+            # 固定 none，不应用背包图标或手持变换。
+            display_transform: none
+            # 同在灯笼所在方块中心；不是旧家具的支撑底面锚点。
+            position: 0.5,0.5,0.5
+            # 固定覆盖比例；仅客户端外观。
+            scale: 1.01
+        # 吊挂含水款。
+        ceiling_wet:
+          # 原版悬挂含水灯笼。
+          state: minecraft:lantern[hanging=true,waterlogged=true]
+          # 同一吊挂紫色覆盖模型。
+          entity_renderer:
+            # CE 方块物品展示元素类型。
+            type: item_display
+            # 专用吊挂载体。
+            item: cloudx:growth_lantern_ceiling_overlay
+            # 固定 none，保持单位模型变换。
+            display_transform: none
+            # 固定方块中心，单位格。
+            position: 0.5,0.5,0.5
+            # 固定覆盖比例；不改服务器碰撞。
+            scale: 1.01
+
+      # 状态组合映射；键使用 hanging 与 waterlogged 的实际布尔值。
+      variants:
+        # 地面、干燥。
+        hanging=false,waterlogged=false:
+          # 指向上方对应外观名称。
+          appearance: ground_dry
+          # 本状态附加设置。
+          settings:
+            # empty 表示本状态不含流体。
+            fluid_state: empty
+        # 地面、含水。
+        hanging=false,waterlogged=true:
+          # 指向上方地面含水外观。
+          appearance: ground_wet
+          # 含水状态必须显式声明水流体，不能只有属性和外观。
+          settings:
+            # water 表示源水；与 CE 自动含水行为配合。
+            fluid_state: water
+        # 吊挂、干燥。
+        hanging=true,waterlogged=false:
+          # 指向上方吊挂干燥外观。
+          appearance: ceiling_dry
+          # 本状态附加设置。
+          settings:
+            # empty 表示不含流体。
+            fluid_state: empty
+        # 吊挂、含水。
+        hanging=true,waterlogged=true:
+          # 指向上方吊挂含水外观。
+          appearance: ceiling_wet
+          # 本状态附加设置。
+          settings:
+            # water 表示源水。
+            fluid_state: water
+
+# 工作台配方；保持原有材料和产量，不依赖 default_assets。
+recipes:
+  # 配方 ID；与主物品相同，属于独立注册表。
+  cloudx:growth_lantern:
+    # 配方类型；shaped 表示有序合成。
+    type: shaped
+    # 三行图案；合计 4 铜锭、4 紫水晶碎片、1 原版灯笼。
+    pattern:
+      # 第一行。
+      - 'CAC'
+      # 第二行。
+      - 'ALA'
+      # 第三行。
+      - 'CAC'
+    # 图案字符到原料的映射。
+    ingredients:
+      # C 为铜锭。
+      C: minecraft:copper_ingot
+      # A 为紫水晶碎片。
+      A: minecraft:amethyst_shard
+      # L 为原版灯笼。
+      L: minecraft:lantern
+    # 合成结果；只产出主物品。
+    result:
+      # 主物品 ID，不能改为覆盖模型载体。
+      id: cloudx:growth_lantern
+      # 产量；正整数，本包固定 1。
+      count: 1

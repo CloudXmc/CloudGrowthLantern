@@ -1,0 +1,25 @@
+# 插件名称及构建时替换的版本。
+name: CloudGrowthLantern
+version: '${version}'
+# 插件主类，最低服务端 API 为 1.21。
+main: cn.cloudxmc.growthlantern.CloudGrowthLantern
+api-version: '1.21'
+# 允许在 Folia 加载，线程安全还需实际验收。
+folia-supported: true
+# 开发者与组织。
+authors: [xWtree]
+website: https://github.com/CloudXmc
+# 必需 CraftEngine 26.9.2；声明软依赖便于缺失时输出中文并自行停用。
+# 森罗作物通过 CraftEngine 与 Bukkit 骨粉 API 适配，不打包依赖。
+softdepend: [CraftEngine, KaleidoscopeCookeryPlugin, Vault, PlaceholderAPI]
+commands:
+  growthlantern:
+    # 管理指令，提供 give、reload、help 子指令及补全。
+    description: 加速灯笼管理
+    usage: /growthlantern help
+    aliases: [cgl]
+permissions:
+  growthlantern.admin:
+    # 管理员权限；默认仅 OP。
+    description: 管理加速灯笼
+    default: op

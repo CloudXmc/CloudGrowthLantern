@@ -1,0 +1,20 @@
+# 所有提示使用 MiniMessage；{name} 等占位符按普通文本插入。
+prefix: '<gradient:#67d8ff:#b59aff>紫晶育生灯</gradient> <dark_gray>»</dark_gray> '
+# 缺依赖时禁用插件的中文原因。
+missing-dependency: '<red>未安装或未启用 CraftEngine 26.9.2，加速灯笼已停用。</red>'
+no-permission: '<red>你没有使用权限。</red>'
+player-only: '<red>该指令仅游戏内可用。</red>'
+# CE 包未加载、背包空间不足时的提示。
+missing-item: '<red>未找到灯笼物品，请安装配套 CE 包并重载 CraftEngine。</red>'
+inventory-full: '<red>背包空间不足，请留出空位。</red>'
+given: '<green>已获得 {amount} 个紫晶育生灯。</green>'
+reloaded: '<green>加速灯笼配置已重载。</green>'
+reload-failed: '<red>重载失败，请检查配置格式。</red>'
+# 并行重载与灯笼数量达到上限的提示。
+reload-busy: '<yellow>正在处理配置，请稍后再试。</yellow>'
+lantern-limit: '<red>灯笼数量已达上限，暂时无法放置。</red>'
+invalid-amount: '<red>数量请输入 1~64 的整数。</red>'
+help:
+  - '<gray>/growthlantern give [数量]</gray> <white>领取灯笼</white>'
+  - '<gray>/growthlantern reload</gray> <white>重载配置</white>'
+  - '<aqua>蓝色圆环内水平 3 格、上下各 3 格的作物可加速，多个灯笼不叠加。</aqua>'

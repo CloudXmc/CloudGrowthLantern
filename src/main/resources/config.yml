@@ -1,0 +1,37 @@
+# CloudGrowthLantern；适配 Folia/Paper 1.21.11、CraftEngine 26.9.2。
+# 修改后使用 /growthlantern reload。
+lantern:
+  # CraftEngine 灯笼与物品 ID；必须与配套 CE 包一致。
+  id: 'cloudx:growth_lantern'
+  # 水平半径固定 3 格，上下各 3 格；粒子圆环与判定共用该范围。
+  # 只在世界与区块正常加载时加速，不强制加载区块。
+  # 最多同时激活灯笼数，范围 1~4096；超限的灯笼不提供加速。
+  max-active: 1024
+growth:
+  # 额外生长机会档位，整数 1~10；默认 10，旧配置缺少本项也按 10 处理。
+  # 1 不追加；N 档在一次未取消且实际生效的正常生长后，最多追加 N-1 次原生骨粉尝试。
+  # 所有追加机会在下一 tick 的同一个任务内处理，最多 9 次；不是精确自然生长倍速。
+  speed: 10
+  # 每次追加机会独立触发原生骨粉的概率，范围 0~1；默认 0.35。
+  # 未抽中消耗该次机会；抽中后骨粉失败、生长被取消或年龄未增加，立即结束本轮追加。
+  # 生长事件不区分自然生长与外部骨粉，外部骨粉也可能触发；自身追加不会递归触发。
+  # 不消耗骨粉，不会自动收割或加速机器；成熟、作物替换或失去覆盖时停止。
+  # 重叠灯笼不叠加档位、次数或概率。
+  bonus-chance: 0.35
+  # 原版可加速作物白名单，Bukkit 材质名；均走原版骨粉逻辑。
+  vanilla-crops: [WHEAT, CARROTS, POTATOES, BEETROOTS, COCOA, SWEET_BERRY_BUSH, TORCHFLOWER_CROP, PITCHER_CROP, MELON_STEM, PUMPKIN_STEM]
+  # 森罗 CE 作物白名单；稻米只处理底段，整株生长交给厨房插件。
+  custom-crops:
+    - 'kaleidoscopecookery:tomato_crop'
+    - 'kaleidoscopecookery:lettuce_crop'
+    - 'kaleidoscopecookery:chili_crop'
+    - 'kaleidoscopecookery:rice_crop'
+particles:
+  # 是否持续显示蓝色范围圆环，true/false。
+  enabled: true
+  # 圆环更新间隔，范围 10~200 tick；20 tick 约一秒。
+  period-ticks: 20
+  # 每圈粒子点数，范围 16~96。
+  points: 48
+  # 圆环相对灯笼所在格底部的高度，范围 0.05~1。
+  height: 0.12

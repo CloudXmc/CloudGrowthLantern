@@ -1,0 +1,8 @@
+# 资源作者；取值为作者名称字符串。
+author: xWtree
+# 资源包版本；每次修改资产时递增，取值为语义化版本字符串。
+version: '1.2.0'
+# 资源说明；取值为中文字符串。
+description: 'CloudX 紫色加速灯笼：CE 方块复用原版灯笼形状与支撑行为，适配 CraftEngine 26.9.2'
+# 默认命名空间；取值为合法小写资源命名空间，本包固定 cloudx。
+namespace: cloudx
