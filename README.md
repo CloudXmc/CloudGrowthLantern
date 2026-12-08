@@ -1,4 +1,23 @@
-# CloudGrowthLantern 加速灯笼 1.2.0
+<p align="center">
+  <img src=".github/assets/cloudxmc.png" width="112" alt="CloudXmc">
+</p>
+
+<h1 align="center">CloudGrowthLantern</h1>
+
+<p align="center"><strong>CloudGrowthLantern 生长灯笼玩法插件与 CraftEngine 内容包。</strong></p>
+
+<p align="center">
+  <img src=".github/assets/cloudxmc-project.svg" alt="服务端插件">
+  <img src=".github/assets/cloudxmc-status.svg" alt="源码迁移">
+</p>
+
+<p align="center">
+  <a href="https://github.com/CloudXmc">组织首页</a> ·
+  <a href="docs/organization/MIGRATION.md">来源与整理记录</a> ·
+  <a href="docs/organization/CONTRIBUTING.zh-CN.md">参与贡献</a>
+</p>
+
+---
 
 作者 xWtree · https://github.com/CloudXmc
 
